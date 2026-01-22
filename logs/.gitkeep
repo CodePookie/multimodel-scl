@@ -1,0 +1,6 @@
+# SCL logs directory
+# Experiment outputs and structured logs are saved here
+
+# Naming convention:
+# {experiment}_{timestamp}.json
+# Example: coco_20260122_143022.json

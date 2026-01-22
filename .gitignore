@@ -1,0 +1,62 @@
+# SCL Project
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Logs (keep structure, ignore contents)
+logs/*.json
+logs/*.log
+!logs/.gitkeep
+
+# Data (large files, symlinked)
+data/coco/
+data/multimodal_qa/
+!data/.gitkeep
+
+# Model weights (downloaded at runtime)
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

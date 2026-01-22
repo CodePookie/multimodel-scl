@@ -1,0 +1,7 @@
+# SCL data directory
+# Datasets should be placed here or symlinked
+
+# Expected structure:
+# data/
+# ├── coco/           # COCO dataset
+# └── multimodal_qa/  # Multimodal QA dataset
