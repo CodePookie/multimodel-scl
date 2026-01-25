@@ -30,6 +30,7 @@ def get_experiment_suite(
     dataset: str = "synthetic",
     seed: int = 42,
     output_dir: str = "logs",
+    model: str = "en_core_web_sm",
 ) -> list[ExperimentConfig]:
     """Get the full experiment suite configuration.
 
@@ -37,12 +38,13 @@ def get_experiment_suite(
         dataset: Dataset to use.
         seed: Random seed.
         output_dir: Directory for output files.
+        model: spaCy model for text extraction.
 
     Returns:
         List of experiment configurations.
     """
     timestamp = time.strftime("%Y%m%d_%H%M%S")
-    base_args = ["--seed", str(seed), "--dataset", dataset]
+    base_args = ["--seed", str(seed), "--dataset", dataset, "--model", model]
 
     experiments = [
         # Ablation studies
@@ -60,12 +62,12 @@ def get_experiment_suite(
         ExperimentConfig(
             name="efficiency_benchmark",
             script="benchmarks.run_efficiency",
-            args=["--seed", str(seed), "--output", f"{output_dir}/efficiency_{timestamp}.json"],
+            args=["--seed", str(seed), "--model", model, "--output", f"{output_dir}/efficiency_{timestamp}.json"],
         ),
         ExperimentConfig(
             name="robustness_benchmark",
             script="benchmarks.run_robustness",
-            args=["--seed", str(seed), "--sweep", "--output", f"{output_dir}/robustness_{timestamp}.json"],
+            args=["--seed", str(seed), "--model", model, "--sweep", "--output", f"{output_dir}/robustness_{timestamp}.json"],
         ),
         ExperimentConfig(
             name="interpretability_benchmark",
@@ -129,6 +131,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", type=str, default="logs")
     parser.add_argument("--dry-run", action="store_true", help="Print experiments without running")
+    parser.add_argument("--model", type=str, default="en_core_web_sm", help="spaCy model for text extraction")
     parser.add_argument(
         "--only",
         nargs="+",
@@ -145,6 +148,7 @@ def main() -> None:
         dataset=args.dataset,
         seed=args.seed,
         output_dir=args.output_dir,
+        model=args.model,
     )
 
     # Filter if --only specified

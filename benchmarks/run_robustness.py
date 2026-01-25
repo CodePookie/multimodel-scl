@@ -61,19 +61,21 @@ def simulate_missing_modality(
 def run_scl_robustness(
     samples: list[dict[str, Any]],
     missing_rate: float = 0.3,
+    text_model: str = "en_core_web_trf",
 ) -> RobustnessMetrics:
     """Test SCL robustness with missing modalities.
 
     Args:
         samples: List of sample inputs.
         missing_rate: Rate of simulated missing data.
+        text_model: spaCy model for text extraction.
 
     Returns:
         RobustnessMetrics for SCL.
     """
     from src.pipeline import SCLPipeline
 
-    pipeline = SCLPipeline()
+    pipeline = SCLPipeline(text_model=text_model)
     confidences = []
     errors = 0
     graceful = True
@@ -197,6 +199,7 @@ def run_robustness_sweep(
     samples: list[dict[str, Any]],
     missing_rates: list[float] | None = None,
     methods: list[str] | None = None,
+    text_model: str = "en_core_web_trf",
 ) -> list[RobustnessMetrics]:
     """Run robustness tests across multiple missing rates.
 
@@ -204,6 +207,7 @@ def run_robustness_sweep(
         samples: Test samples.
         missing_rates: List of missing rates to test.
         methods: Methods to test.
+        text_model: spaCy model for text extraction.
 
     Returns:
         List of RobustnessMetrics.
@@ -217,7 +221,7 @@ def run_robustness_sweep(
             logger.info("testing_robustness", method=method, missing_rate=rate)
 
             if method == "scl":
-                metrics = run_scl_robustness(samples, rate)
+                metrics = run_scl_robustness(samples, rate, text_model=text_model)
             else:
                 metrics = run_baseline_robustness(samples, rate, method)
 
@@ -240,6 +244,7 @@ def main() -> None:
     parser.add_argument("--sweep", action="store_true", help="Run missing rate sweep")
     parser.add_argument("--output", type=str, help="Output JSON file")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--model", type=str, default="en_core_web_sm", help="spaCy model for text extraction")
     args = parser.parse_args()
 
     # Set seed
@@ -251,12 +256,12 @@ def main() -> None:
 
     # Run benchmarks
     if args.sweep:
-        results = run_robustness_sweep(samples, methods=args.methods)
+        results = run_robustness_sweep(samples, methods=args.methods, text_model=args.model)
     else:
         results = []
         for method in args.methods:
             if method == "scl":
-                metrics = run_scl_robustness(samples, args.missing_rate)
+                metrics = run_scl_robustness(samples, args.missing_rate, text_model=args.model)
             else:
                 metrics = run_baseline_robustness(samples, args.missing_rate, method)
             results.append(metrics)

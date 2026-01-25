@@ -1,6 +1,7 @@
-"""Image semantic extractor using YOLO.
+"""Image semantic extractor using YOLO-World.
 
 Extracts objects, attributes, and spatial relations from images.
+Uses YOLO-World for open vocabulary detection - can detect ANY object!
 """
 
 from pathlib import Path
@@ -14,25 +15,81 @@ from src.extractors.base import BaseExtractor
 
 logger = structlog.get_logger(__name__)
 
+# Default comprehensive class list for general-purpose detection
+DEFAULT_CLASSES = [
+    # People
+    "person", "man", "woman", "child", "baby",
+    # Animals
+    "dog", "cat", "bird", "horse", "cow", "sheep", "elephant", "bear", "zebra", "giraffe",
+    # Vehicles
+    "car", "truck", "bus", "motorcycle", "bicycle", "airplane", "boat", "train",
+    # Indoor objects
+    "chair", "table", "couch", "bed", "desk", "computer", "laptop", "keyboard", "mouse", "monitor",
+    "phone", "book", "bottle", "cup", "bowl", "plate", "fork", "knife", "spoon",
+    # Outdoor objects
+    "tree", "grass", "flower", "bench", "traffic light", "stop sign", "fire hydrant",
+    # Sports/Recreation
+    "ball", "balloon", "kite", "frisbee", "skateboard", "surfboard", "tennis racket",
+    # Lab/Scientific (for research contexts)
+    "gloves", "mask", "lab coat", "test tube", "beaker", "microscope", "equipment",
+    # Accessories
+    "backpack", "umbrella", "handbag", "tie", "suitcase", "glasses",
+    # Food
+    "apple", "banana", "orange", "pizza", "sandwich", "cake", "donut",
+    # Electronics
+    "tv", "remote", "clock", "microwave", "oven", "refrigerator",
+]
+
 
 class ImageExtractor(BaseExtractor):
-    """Extract semantic elements from images using YOLOv8.
+    """Extract semantic elements from images using YOLO-World.
 
-    Detects objects with bounding boxes and derives spatial relations.
+    Uses YOLO-World for open vocabulary detection - not limited to 80 COCO classes.
+    Can detect any object you specify in the custom_classes list.
+
+    Model options (accuracy vs speed tradeoff):
+        YOLO-World (open vocabulary - detect ANY object):
+        - yolov8s-worldv2.pt: Small (fastest) - good for real-time
+        - yolov8m-worldv2.pt: Medium (balanced)
+        - yolov8l-worldv2.pt: Large (accurate)
+        - yolov8x-worldv2.pt: XLarge (most accurate) - DEFAULT
+
+        Standard YOLOv8 (legacy - 80 COCO classes only):
+        - yolov8n.pt, yolov8s.pt, yolov8m.pt, yolov8l.pt, yolov8x.pt
 
     Example:
+        # Default: YOLO-World with comprehensive class list
         >>> extractor = ImageExtractor()
         >>> entities, relations = extractor.extract("image.jpg")
+        
+        # Custom classes for specific domain
+        >>> extractor = ImageExtractor(
+        ...     custom_classes=["person", "balloon", "microscope", "test tube"]
+        ... )
+        >>> entities, relations = extractor.extract("lab_photo.jpg")
     """
 
-    def __init__(self, model_name: str = "yolov8n.pt") -> None:
+    def __init__(
+        self, 
+        model_name: str = "yolov8x-worldv2.pt", 
+        conf_threshold: float = 0.25,
+        custom_classes: list[str] | None = None
+    ) -> None:
         """Initialize the image extractor.
 
         Args:
-            model_name: YOLO model to load. Defaults to yolov8n (nano).
+            model_name: YOLO model to load. Defaults to yolov8x-worldv2 (best accuracy).
+            conf_threshold: Minimum confidence for detection. Defaults to 0.25.
+                Higher values reduce false positives but may miss objects.
+            custom_classes: List of custom class names to detect.
+                If None, uses DEFAULT_CLASSES (comprehensive list).
+                Example: ["person", "balloon", "microscope", "test tube"]
         """
         super().__init__(modality="image", model_name=model_name)
         self._model = None  # Lazy loading
+        self.conf_threshold = conf_threshold
+        self.custom_classes = custom_classes if custom_classes else DEFAULT_CLASSES
+        self._is_world_model = "world" in model_name.lower()
 
     @property
     def model(self) -> Any:
@@ -42,6 +99,11 @@ class ImageExtractor(BaseExtractor):
 
             logger.info("loading_yolo_model", model=self.model_name)
             self._model = YOLO(self.model_name)
+            
+            # Set custom classes for YOLO-World models
+            if self._is_world_model and self.custom_classes:
+                self._model.set_classes(self.custom_classes)
+                logger.info("yolo_world_classes_set", classes=self.custom_classes)
         return self._model
 
     def extract_entities(
@@ -55,7 +117,8 @@ class ImageExtractor(BaseExtractor):
         Returns:
             List of Entity objects with bounding boxes and confidence.
         """
-        results = self.model(data, verbose=False)
+        # Pass confidence threshold to YOLO
+        results = self.model(data, verbose=False, conf=self.conf_threshold)
         entities = []
 
         for result in results:
@@ -69,6 +132,10 @@ class ImageExtractor(BaseExtractor):
                 conf = float(box.conf[0].cpu().numpy())
                 cls_id = int(box.cls[0].cpu().numpy())
                 label = result.names[cls_id]
+                
+                # Skip low-confidence detections (double-check)
+                if conf < self.conf_threshold:
+                    continue
 
                 entity = Entity(
                     id=f"img_e{len(entities)}",

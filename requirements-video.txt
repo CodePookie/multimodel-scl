@@ -1,0 +1,46 @@
+# ============================================================================
+# Semantic Compression Layer (SCL) - Video Requirements
+# ============================================================================
+# Install: pip install -r requirements-video.txt
+# 
+# IMPORTANT: For full video captioning, you need:
+#   1. A GPU with CUDA support (recommended) or CPU (slower)
+#   2. ~4GB VRAM for BLIP-base model
+#   3. ~8GB RAM minimum
+# ============================================================================
+
+# Video Captioning - BLIP-2 (Salesforce)
+# Generates natural language descriptions from video frames
+# Models:
+#   - Salesforce/blip-image-captioning-base (faster, ~1GB)
+#   - Salesforce/blip-image-captioning-large (better, ~2GB)
+transformers>=4.30.0
+
+# PyTorch - Deep learning backend for BLIP
+# Auto-installs CUDA support if available
+torch>=2.0.0
+
+# Accelerate - Optimized model loading
+accelerate>=0.20.0
+
+# OpenCV - Video frame extraction (usually already installed)
+opencv-python>=4.8.0
+
+# ============================================================================
+# Usage Examples:
+#
+#   from src.extractors.video_extractor import VideoExtractor
+#
+#   # Full video analysis (captioning + detection)
+#   extractor = VideoExtractor()
+#   result = extractor.analyze("video.mp4")
+#
+#   for caption in result.captions:
+#       print(f"[{caption.timestamp_seconds:.1f}s] {caption.caption}")
+#
+#   # Just captioning
+#   captions = extractor.generate_captions("video.mp4")
+#
+#   # Just entities
+#   entities = extractor.extract_entities("video.mp4")
+# ============================================================================

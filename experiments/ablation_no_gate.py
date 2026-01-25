@@ -46,6 +46,7 @@ class AblationResult:
 def run_no_gate_ablation(
     text: str | None = None,
     image: str | Path | None = None,
+    text_model: str = "en_core_web_trf",
 ) -> AblationResult:
     """Run SCL without confidence gating.
 
@@ -58,6 +59,7 @@ def run_no_gate_ablation(
     Args:
         text: Text input.
         image: Image path.
+        text_model: spaCy model for text extraction.
 
     Returns:
         AblationResult.
@@ -69,7 +71,7 @@ def run_no_gate_ablation(
     tracemalloc.start()
 
     # Initialize extractors
-    text_extractor = TextExtractor()
+    text_extractor = TextExtractor(model_name=text_model)
     image_extractor = ImageExtractor()
     merger = SemanticMerger()
 
@@ -106,19 +108,21 @@ def run_no_gate_ablation(
 def run_with_gate(
     text: str | None = None,
     image: str | Path | None = None,
+    text_model: str = "en_core_web_trf",
 ) -> AblationResult:
     """Run full SCL pipeline for comparison.
 
     Args:
         text: Text input.
         image: Image path.
+        text_model: spaCy model for text extraction.
 
     Returns:
         AblationResult.
     """
     from src.pipeline import SCLPipeline
 
-    pipeline = SCLPipeline()
+    pipeline = SCLPipeline(text_model=text_model)
     result = pipeline.process(text=text, image=image)
 
     return AblationResult(
@@ -161,8 +165,8 @@ def main() -> None:
     preload_model(args.model)
 
     # Run both variants (model is now cached)
-    no_gate_result = run_no_gate_ablation(text=args.text, image=args.image)
-    full_result = run_with_gate(text=args.text, image=args.image)
+    no_gate_result = run_no_gate_ablation(text=args.text, image=args.image, text_model=args.model)
+    full_result = run_with_gate(text=args.text, image=args.image, text_model=args.model)
 
     output = {
         "experiment": "ablation_no_gate",

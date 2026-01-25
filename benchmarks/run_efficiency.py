@@ -42,6 +42,7 @@ def run_scl_benchmark(
     text: str | None = None,
     image: str | Path | None = None,
     threshold: float = 0.7,
+    text_model: str = "en_core_web_trf",
 ) -> EfficiencyMetrics:
     """Run SCL pipeline and collect efficiency metrics.
 
@@ -49,13 +50,14 @@ def run_scl_benchmark(
         text: Text input.
         image: Image path.
         threshold: Confidence threshold.
+        text_model: spaCy model for text extraction.
 
     Returns:
         EfficiencyMetrics for SCL.
     """
     from src.pipeline import SCLPipeline
 
-    pipeline = SCLPipeline(confidence_threshold=threshold)
+    pipeline = SCLPipeline(confidence_threshold=threshold, text_model=text_model)
     result = pipeline.process(text=text, image=image)
 
     # Estimate storage from JSON size
@@ -137,6 +139,7 @@ def run_all_benchmarks(
     text: str | None = None,
     image: str | Path | None = None,
     methods: list[str] | None = None,
+    text_model: str = "en_core_web_trf",
 ) -> list[EfficiencyMetrics]:
     """Run all benchmarks and collect metrics.
 
@@ -144,6 +147,7 @@ def run_all_benchmarks(
         text: Text input.
         image: Image path.
         methods: List of methods to benchmark. Defaults to all.
+        text_model: spaCy model for text extraction.
 
     Returns:
         List of EfficiencyMetrics.
@@ -156,7 +160,7 @@ def run_all_benchmarks(
 
         try:
             if method == "scl":
-                metrics = run_scl_benchmark(text=text, image=image)
+                metrics = run_scl_benchmark(text=text, image=image, text_model=text_model)
             elif method == "clip":
                 metrics = run_clip_benchmark(text=text, image=image)
             elif method == "embedding_only":
@@ -238,6 +242,7 @@ def main() -> None:
     )
     parser.add_argument("--output", type=str, help="Output JSON file")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--model", type=str, default="en_core_web_sm", help="spaCy model for text extraction")
     args = parser.parse_args()
 
     # Set seed
@@ -252,6 +257,7 @@ def main() -> None:
         text=args.text,
         image=args.image,
         methods=args.methods,
+        text_model=args.model,
     )
 
     # Compute comparisons

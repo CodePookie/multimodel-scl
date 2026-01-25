@@ -1,12 +1,35 @@
-# Core dependencies
+# ============================================================================
+# Semantic Compression Layer (SCL) - Core Requirements
+# ============================================================================
+# Install: pip install -r requirements.txt
+# For audio: pip install -r requirements-audio.txt
+# For all: pip install -e ".[full]"
+# ============================================================================
+
+# Core NLP & Vision
 spacy>=3.7.0
 ultralytics>=8.0.0
+
+# Data & Graph
 networkx>=3.2
 pydantic>=2.5.0
+numpy>=1.26.0
+
+# Image & Video Processing
+pillow>=10.0.0
+opencv-python>=4.8.0
+
+# Logging & Utilities
 structlog>=24.1.0
 tiktoken>=0.5.0
-numpy>=1.26.0
-pillow>=10.0.0
 
-# Development dependencies (install with: pip install -r requirements-dev.txt)
-# Or use: pip install -e ".[dev]"
+# ============================================================================
+# After installing, download spaCy models:
+#
+#   python -m spacy download en_core_web_lg    # Recommended (685MB)
+#   python -m spacy download en_core_web_sm    # Smaller, faster (50MB)
+#   python -m spacy download en_core_web_trf   # Best accuracy (500MB, slow)
+#
+# For video processing, YOLO models download automatically on first use.
+# For audio processing, install requirements-audio.txt and ffmpeg.
+# ============================================================================

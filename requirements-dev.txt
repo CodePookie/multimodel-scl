@@ -1,7 +1,19 @@
-# Development dependencies
--r requirements.txt
+# ============================================================================
+# Semantic Compression Layer (SCL) - Development Requirements
+# ============================================================================
+# Install: pip install -r requirements-dev.txt
+# Or use: pip install -e ".[dev]"
+# ============================================================================
 
+# Testing
 pytest>=7.4.0
 pytest-cov>=4.1.0
+
+# Linting & Formatting
 ruff>=0.1.0
+
+# Type Checking
 mypy>=1.7.0
+
+# Benchmarking (optional)
+sentence-transformers>=2.0.0

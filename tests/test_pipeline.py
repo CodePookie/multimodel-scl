@@ -12,7 +12,7 @@ class TestSCLPipeline:
     @pytest.fixture
     def pipeline(self) -> SCLPipeline:
         """Create a pipeline instance."""
-        return SCLPipeline(confidence_threshold=0.5, enable_expansion=False)
+        return SCLPipeline(confidence_threshold=0.5, enable_expansion=False, text_model="en_core_web_sm")
 
     def test_pipeline_initialization(self, pipeline: SCLPipeline) -> None:
         """Pipeline initializes with correct defaults."""
@@ -77,6 +77,7 @@ class TestPipelineWithExpansion:
             confidence_threshold=0.99,  # Very high to trigger expansion
             enable_expansion=True,
             max_expansion_iterations=1,
+            text_model="en_core_web_sm",
         )
 
     def test_expansion_can_trigger(self, pipeline_with_expansion: SCLPipeline) -> None:
@@ -94,7 +95,7 @@ class TestPipelineBatch:
     @pytest.fixture
     def pipeline(self) -> SCLPipeline:
         """Create a pipeline."""
-        return SCLPipeline(enable_expansion=False)
+        return SCLPipeline(enable_expansion=False, text_model="en_core_web_sm")
 
     def test_batch_processing(self, pipeline: SCLPipeline) -> None:
         """Process multiple inputs in batch."""

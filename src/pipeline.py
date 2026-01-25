@@ -73,6 +73,7 @@ class SCLPipeline:
         confidence_threshold: float = 0.7,
         enable_expansion: bool = True,
         max_expansion_iterations: int = 3,
+        text_model: str = "en_core_web_trf",
     ) -> None:
         """Initialize the SCL pipeline.
 
@@ -80,10 +81,12 @@ class SCLPipeline:
             confidence_threshold: Threshold for triggering expansion.
             enable_expansion: Whether to enable progressive expansion.
             max_expansion_iterations: Max expansion attempts per modality.
+            text_model: spaCy model for text extraction. Defaults to en_core_web_trf.
         """
         self.confidence_threshold = confidence_threshold
         self.enable_expansion = enable_expansion
         self.max_expansion_iterations = max_expansion_iterations
+        self.text_model = text_model
 
         # Initialize extractors (lazy-loaded)
         self._extractors: dict[str, BaseExtractor] = {}
@@ -102,7 +105,7 @@ class SCLPipeline:
         """Lazy-load extractors on first access."""
         if not self._extractors:
             self._extractors = {
-                "text": TextExtractor(),
+                "text": TextExtractor(model_name=self.text_model),
                 "image": ImageExtractor(),
                 "audio": AudioExtractor(),
             }

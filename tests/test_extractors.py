@@ -7,6 +7,7 @@ from src.extractors.base import BaseExtractor
 from src.extractors.text_extractor import TextExtractor
 from src.extractors.image_extractor import ImageExtractor
 from src.extractors.audio_extractor import AudioExtractor
+from src.extractors.video_extractor import VideoExtractor, VideoCaption, VideoAnalysisResult
 
 
 class TestBaseExtractor:
@@ -30,7 +31,7 @@ class TestTextExtractor:
     @pytest.fixture
     def extractor(self) -> TextExtractor:
         """Create a text extractor."""
-        return TextExtractor()
+        return TextExtractor(model_name="en_core_web_sm")
 
     def test_extract_entities_from_text(self, extractor: TextExtractor) -> None:
         """Extract entities from text with named entities."""
@@ -89,7 +90,10 @@ class TestImageExtractor:
     def test_extractor_initialization(self, extractor: ImageExtractor) -> None:
         """Image extractor initializes correctly."""
         assert extractor.modality == "image"
-        assert extractor.model_name == "yolov8n.pt"
+        assert extractor.model_name == "yolov8x-worldv2.pt"  # Default is YOLO-World
+        assert extractor.conf_threshold == 0.25
+        assert extractor.custom_classes is not None  # Uses DEFAULT_CLASSES
+        assert len(extractor.custom_classes) > 50  # Comprehensive class list
 
     def test_compute_spatial_relation(self, extractor: ImageExtractor) -> None:
         """Compute spatial relation between bounding boxes."""
@@ -143,3 +147,61 @@ class TestAudioExtractor:
         entities, relations = extractor.extract(None)
         assert entities == []
         assert relations == []
+
+
+class TestVideoExtractor:
+    """Tests for VideoExtractor."""
+
+    @pytest.fixture
+    def extractor(self) -> VideoExtractor:
+        """Create a video extractor."""
+        return VideoExtractor(max_frames=2)
+
+    def test_video_extractor_initialization(self, extractor: VideoExtractor) -> None:
+        """VideoExtractor initializes with correct defaults."""
+        assert extractor.modality == "video"
+        assert extractor.max_frames == 2
+        assert extractor.frame_interval == 30
+
+    def test_video_extractor_available_components(self) -> None:
+        """Check available components method."""
+        components = VideoExtractor.get_available_components()
+        assert "opencv" in components
+        assert "blip" in components
+        assert "yolo" in components
+        assert all(isinstance(v, bool) for v in components.values())
+
+    def test_video_caption_dataclass(self) -> None:
+        """VideoCaption dataclass works correctly."""
+        caption = VideoCaption(
+            frame_index=0,
+            timestamp_seconds=0.0,
+            caption="A dog running in the park",
+            confidence=0.95,
+            detected_objects=[{"label": "dog", "confidence": 0.9}]
+        )
+        assert caption.frame_index == 0
+        assert caption.timestamp_seconds == 0.0
+        assert caption.caption == "A dog running in the park"
+        assert caption.confidence == 0.95
+        assert len(caption.detected_objects) == 1
+
+    def test_video_analysis_result_dataclass(self) -> None:
+        """VideoAnalysisResult dataclass works correctly."""
+        result = VideoAnalysisResult(
+            captions=[],
+            entities=[],
+            relations=[],
+            duration_seconds=10.5,
+            frame_count=5,
+            processing_time_ms=1234.5
+        )
+        assert result.duration_seconds == 10.5
+        assert result.frame_count == 5
+        assert result.processing_time_ms == 1234.5
+
+    def test_video_extractor_nonexistent_file(self, extractor: VideoExtractor) -> None:
+        """Analyzing nonexistent video returns empty result."""
+        result = extractor.analyze("nonexistent_video.mp4")
+        assert len(result.captions) == 0
+        assert len(result.entities) == 0

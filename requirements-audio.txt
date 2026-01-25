@@ -1,0 +1,44 @@
+# ============================================================================
+# Semantic Compression Layer (SCL) - Audio Requirements
+# ============================================================================
+# Install: pip install -r requirements-audio.txt
+# 
+# IMPORTANT: ffmpeg is required for audio processing!
+#   Windows: winget install Gyan.FFmpeg
+#   macOS:   brew install ffmpeg
+#   Linux:   sudo apt install ffmpeg
+# ============================================================================
+
+# OpenAI Whisper - Local transcription (recommended)
+# - Works offline (no internet required)
+# - GPU accelerated (CUDA) or CPU
+# - Best accuracy
+# - Multi-language support with auto-detection
+openai-whisper>=20231117
+
+# SpeechRecognition - Cloud fallback (Google API)
+# - Requires internet connection
+# - Good accuracy
+# - No GPU required
+SpeechRecognition>=3.10.0
+
+# Pydub - Audio format conversion
+# - Converts MP3, M4A, OGG, etc. to WAV
+# - Requires ffmpeg backend
+pydub>=0.25.0
+
+# ============================================================================
+# Whisper Model Sizes (choose based on your hardware):
+#
+#   Model    | VRAM  | Speed  | Accuracy | Best For
+#   ---------|-------|--------|----------|---------------------------
+#   tiny     | ~1GB  | Fast   | Good     | Quick tests, low resources
+#   base     | ~1GB  | Fast   | Better   | Default, balanced (DEFAULT)
+#   small    | ~2GB  | Medium | Good     | Better accuracy
+#   medium   | ~5GB  | Slow   | Great    | High accuracy tasks
+#   large    | ~10GB | Slow   | Best     | Production, accuracy critical
+#   large-v3 | ~10GB | Slow   | Best     | Latest model
+#
+# Usage:
+#   extractor = AudioExtractor(engine="whisper", whisper_model="base")
+# ============================================================================

@@ -31,6 +31,7 @@ dependencies = [
     "tiktoken>=0.5.0",
     "numpy>=1.26.0",
     "pillow>=10.0.0",
+    "opencv-python>=4.8.0",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +40,25 @@ dev = [
     "pytest-cov>=4.1.0",
     "ruff>=0.1.0",
     "mypy>=1.7.0",
+]
+
+# Audio transcription support (Whisper + fallback)
+audio = [
+    "openai-whisper>=20231117",
+    "SpeechRecognition>=3.10.0",
+    "pydub>=0.25.0",
+]
+
+# Video captioning support (BLIP + detection)
+video = [
+    "transformers>=4.30.0",
+    "torch>=2.0.0",
+    "accelerate>=0.20.0",
+]
+
+# Full installation (all features)
+full = [
+    "scl[dev,audio,video]",
 ]
 
 [project.urls]

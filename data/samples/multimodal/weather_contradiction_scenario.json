@@ -1,0 +1,11 @@
+{
+  "id": "multi_003",
+  "name": "weather_contradiction",
+  "description": "Sunny text contradicted by rainy audio",
+  "text": "text_005",
+  "image": "img_005",
+  "audio": "audio_003",
+  "expected_agreement": "low",
+  "expected_confidence": 0.45,
+  "created_at": "2026-01-23T00:06:45.160181"
+}
